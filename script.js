@@ -170,7 +170,6 @@ function update() {
 
     if (stealCooldown > 0) stealCooldown--;
 
-    // Логика кристалла в особых режимах
     if (currentMode === 'runaway') {
         crystal.x += crystal.vx;
         crystal.y += crystal.vy;
@@ -200,7 +199,6 @@ function update() {
             dirY *= -1;
         }
 
-        // Движение с учётом физики режима
         if (currentMode === 'ice') {
             p.vx = p.vx * 0.94 + dirX * 0.45;
             p.vy = p.vy * 0.94 + dirY * 0.45;
@@ -214,7 +212,6 @@ function update() {
         if (currentMode === 'wind') p.x += 1.5;
         if (currentMode === 'gravity') p.y += 1.6;
 
-        // Магнит притягивает кристалл
         if (currentMode === 'magnet') {
             const dx = p.x - crystal.x;
             const dy = p.y - crystal.y;
@@ -225,7 +222,6 @@ function update() {
             }
         }
 
-        // Границы арены
         if (currentMode === 'portal') {
             if (p.x < 0) p.x = canvas.width;
             if (p.x > canvas.width) p.x = 0;
@@ -236,7 +232,6 @@ function update() {
             p.y = Math.max(p.r, Math.min(canvas.height - p.r, p.y));
         }
 
-        // Взаимодействие между игроками (Толкачи и Вампир)
         for (let j = idx + 1; j < players.length; j++) {
             const other = players[j];
             const dx = other.x - p.x;
@@ -265,7 +260,6 @@ function update() {
             }
         }
 
-        // Столкновение с бомбами
         if (currentMode === 'bombs') {
             bombs.forEach(b => {
                 if (Math.hypot(p.x - b.x, p.y - b.y) < p.r + b.r) {
@@ -277,11 +271,10 @@ function update() {
             });
         }
 
-        // Сбор кристалла
-if (Math.hypot(p.x - crystal.x, p.y - crystal.y) < p.r + crystal.r) {
-p.score++;
-if (currentMode === 'growth') p.r += 2.5;
-if (currentMode === 'chaos') {
+        if (Math.hypot(p.x - crystal.x, p.y - crystal.y) < p.r + crystal.r) {
+            p.score++;
+            if (currentMode === 'growth') p.r += 2.5;
+            if (currentMode === 'chaos') {
 p.x = Math.random() * (canvas.width - 80) + 40;
 p.y = Math.random() * (canvas.height - 80) + 40;
 }
@@ -314,7 +307,6 @@ updateUI();
 }
 function draw() {
 ctx.clearRect(0, 0, canvas.width, canvas.height);
-// Отрисовка бомб
 if (currentMode === 'bombs') {
 bombs.forEach(b => {
 ctx.beginPath();
@@ -327,7 +319,6 @@ ctx.textAlign = 'center';
 ctx.fillText('💣', b.x, b.y + 5);
 });
 }
-// Отрисовка кристалла
 ctx.beginPath();
 ctx.arc(crystal.x, crystal.y, crystal.r, 0, Math.PI * 2);
 ctx.fillStyle = '#00ffcc';
@@ -335,7 +326,6 @@ ctx.shadowBlur = 15;
 ctx.shadowColor = '#00ffcc';
 ctx.fill();
 ctx.shadowBlur = 0;
-// Отрисовка игроков
 players.forEach(p => {
 ctx.beginPath();
 ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
@@ -349,7 +339,6 @@ ctx.font = 'bold 12px Arial';
 ctx.textAlign = 'center';
 ctx.fillText(И${p.id}, p.x, p.y + 4);
 });
-// Режим Тьмы (затемнение арены вокруг игроков)
 if (currentMode === 'darkness') {
 ctx.save();
 ctx.fillStyle = 'rgba(0, 0, 0, 0.94)';
