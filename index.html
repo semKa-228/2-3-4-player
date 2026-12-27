@@ -1,0 +1,47 @@
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Арена Стихий: 20 Режимов</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <h1>⚔️ Арена Стихий: 20 Интерактивных Режимов</h1>
+
+    <!-- ЭКРАН НАСТРОЙКИ -->
+    <div id="setup-screen" class="panel">
+        <div class="controls-top">
+            <div class="control-group">
+                <label for="player-count"><strong>Количество игроков:</strong></label>
+                <select id="player-count" onchange="updatePlayerCards()">
+                    <option value="1">1 Игрок (Тренировка)</option>
+                    <option value="2" selected>2 Игрока</option>
+                    <option value="3">3 Игрока</option>
+                    <option value="4">4 Игрока</option>
+                </select>
+            </div>
+
+            <div class="control-group">
+                <label for="game-mode"><strong>Выберите режим (20 вариантов):</strong></label>
+                <select id="game-mode"></select>
+            </div>
+        </div>
+
+        <div class="players-grid" id="players-container"></div>
+
+        <button class="btn-primary" onclick="startGame()">Начать игру (До 3 раундов)</button>
+    </div>
+
+    <!-- ИГРОВОЙ ЭКРАН -->
+    <div id="game-screen" class="panel hidden">
+        <div id="mode-banner"></div>
+        <div id="round-info">Раунд 1 из 3</div>
+        <div class="scoreboard" id="scoreboard"></div>
+        <canvas id="gameCanvas" width="760" height="460"></canvas>
+        <button class="btn-secondary" onclick="resetToMenu()">Выйти в меню</button>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
