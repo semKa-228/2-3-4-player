@@ -278,3 +278,98 @@ function update() {
         }
 
         // Сбор кристалла
+if (Math.hypot(p.x - crystal.x, p.y - crystal.y) < p.r + crystal.r) {
+p.score++;
+if (currentMode === 'growth') p.r += 2.5;
+if (currentMode === 'chaos') {
+p.x = Math.random() * (canvas.width - 80) + 40;
+p.y = Math.random() * (canvas.height - 80) + 40;
+}
+spawnCrystal();
+updateUI();
+checkRoundWin(p);
+}
+});
+}
+function checkRoundWin(winner) {
+if (winner.score >= winScore) {
+winner.roundsWon++;
+if (currentRound >= maxRounds) {
+const champion = [...players].sort((a, b) => b.roundsWon - a.roundsWon || b.score - a.score)[0];
+alert(🏆 Матч завершён! Победитель: ${champion.icon} ${champion.name} (Побед: ${champion.roundsWon}));
+resetToMenu();
+} else {
+alert(🎉 Раунд ${currentRound} выиграл ${winner.icon} ${winner.name}!);
+currentRound++;
+players.forEach(p => {
+p.score = 0;
+p.r = getBaseRadius();
+p.x = p.start.x;
+p.y = p.start.y;
+});
+setupModeEntities();
+updateUI();
+}
+}
+}
+function draw() {
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+// Отрисовка бомб
+if (currentMode === 'bombs') {
+bombs.forEach(b => {
+ctx.beginPath();
+ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+ctx.fillStyle = '#ff3838';
+ctx.fill();
+ctx.fillStyle = '#fff';
+ctx.font = '14px Arial';
+ctx.textAlign = 'center';
+ctx.fillText('💣', b.x, b.y + 5);
+});
+}
+// Отрисовка кристалла
+ctx.beginPath();
+ctx.arc(crystal.x, crystal.y, crystal.r, 0, Math.PI * 2);
+ctx.fillStyle = '#00ffcc';
+ctx.shadowBlur = 15;
+ctx.shadowColor = '#00ffcc';
+ctx.fill();
+ctx.shadowBlur = 0;
+// Отрисовка игроков
+players.forEach(p => {
+ctx.beginPath();
+ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+ctx.fillStyle = p.color;
+ctx.fill();
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 2;
+ctx.stroke();
+ctx.fillStyle = '#ffffff';
+ctx.font = 'bold 12px Arial';
+ctx.textAlign = 'center';
+ctx.fillText(И${p.id}, p.x, p.y + 4);
+});
+// Режим Тьмы (затемнение арены вокруг игроков)
+if (currentMode === 'darkness') {
+ctx.save();
+ctx.fillStyle = 'rgba(0, 0, 0, 0.94)';
+ctx.beginPath();
+ctx.rect(0, 0, canvas.width, canvas.height);
+players.forEach(p => {
+ctx.moveTo(p.x + 85, p.y);
+ctx.arc(p.x, p.y, 85, 0, Math.PI * 2, true);
+});
+ctx.fill();
+ctx.restore();
+}
+}
+function gameLoop() {
+update();
+draw();
+animationId = requestAnimationFrame(gameLoop);
+}
+function resetToMenu() {
+cancelAnimationFrame(animationId);
+document.getElementById('game-screen').classList.add('hidden');
+document.getElementById('setup-screen').classList.remove('hidden');
+}
